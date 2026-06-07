@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joc Grilă TSRA — Teorie</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --card: #1f2937;
+  --muted: #9ca3af;
+  --text: #f9fafb;
+  --accent: #38bdf8;
+  --good: #22c55e;
+  --bad: #ef4444;
+  --warn: #f59e0b;
+  --border: #334155;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 55%);
+  color: var(--text);
+  min-height: 100vh;
+}
+.container { max-width: 980px; margin: 0 auto; padding: 24px; }
+.header {
+  display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+  margin-bottom: 20px;
+}
+h1 { margin: 0 0 6px; font-size: clamp(24px, 4vw, 40px); }
+.subtitle { color: var(--muted); margin: 0; line-height: 1.5; }
+.stats {
+  display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 10px;
+  min-width: 320px;
+}
+.stat {
+  background: rgba(31,41,55,.8); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; text-align: center;
+}
+.stat .num { font-size: 24px; font-weight: 800; }
+.stat .label { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.card {
+  background: rgba(17,24,39,.88);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 16px 50px rgba(0,0,0,.25);
+}
+.controls {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0;
+}
+button {
+  border: 0; cursor: pointer; border-radius: 12px; padding: 12px 15px;
+  background: #334155; color: var(--text); font-weight: 700;
+}
+button:hover { filter: brightness(1.12); }
+button.primary { background: var(--accent); color: #082f49; }
+button.danger { background: #7f1d1d; }
+button.good { background: #14532d; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.progress-wrap {
+  height: 12px; background: #0b1220; border: 1px solid var(--border); border-radius: 999px;
+  overflow: hidden; margin: 18px 0;
+}
+.progress { height: 100%; background: linear-gradient(90deg, var(--accent), #22c55e); width: 0%; transition: width .25s ease; }
+.question-meta {
+  display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 12px;
+}
+.question { font-size: clamp(20px, 3vw, 30px); font-weight: 800; line-height: 1.25; margin: 8px 0 18px; }
+.answers { display: grid; gap: 12px; }
+.answer {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+  background: #0b1220; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  color: var(--text);
+}
+.answer .letter {
+  display: inline-grid; place-items: center; flex: 0 0 32px; height: 32px;
+  border-radius: 10px; background: #1e293b; color: var(--accent); font-weight: 900;
+}
+.answer.correct { border-color: var(--good); background: rgba(34,197,94,.14); }
+.answer.wrong { border-color: var(--bad); background: rgba(239,68,68,.14); }
+.feedback {
+  margin-top: 18px; padding: 16px; border-radius: 16px; border: 1px solid var(--border);
+  background: #0b1220; display: none; line-height: 1.55;
+}
+.feedback.good { display: block; border-color: var(--good); }
+.feedback.bad { display: block; border-color: var(--bad); }
+.feedback .title { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+.bad .title { color: var(--bad); }
+.good .title { color: var(--good); }
+.footer-note {
+  margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.5;
+}
+.tag {
+  display: inline-block; border: 1px solid var(--border); color: var(--muted);
+  padding: 5px 8px; border-radius: 999px; font-size: 12px;
+}
+.start-screen, .end-screen { text-align: center; }
+.start-screen h2, .end-screen h2 { font-size: clamp(22px, 4vw, 34px); margin: 0 0 8px; }
+.options {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 18px 0;
+}
+.option {
+  background: #0b1220; border: 1px solid var(--border); padding: 14px; border-radius: 14px;
+}
+.option label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+input[type="checkbox"], input[type="number"] { transform: scale(1.2); }
+input[type="number"] {
+  width: 90px; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+  background: #111827; color: var(--text); transform: none;
+}
+.review {
+  text-align: left; margin-top: 18px; display: grid; gap: 10px;
+}
+.review-item { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--accent); }
+@media (max-width: 760px) {
+  .header { flex-direction: column; }
+  .stats { width: 100%; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Joc Grilă TSRA — Teorie</h1>
+      <p class="subtitle">Întrebări tip examen, feedback instant, scor și explicație după fiecare răspuns.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="score">0</div><div class="label">corecte</div></div>
+      <div class="stat"><div class="num" id="wrong">0</div><div class="label">greșite</div></div>
+      <div class="stat"><div class="num" id="percent">0%</div><div class="label">procent</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="app"></div>
+
+  <p class="footer-note">
+    Bază de întrebări: noțiuni din cursul TSRA: sisteme LTI, funcții de transfer, scheme bloc, răspuns în timp,
+    erori staționare, stabilitate, Routh-Hurwitz, locul rădăcinilor, Bode/Nyquist și ecuații de stare.
+  </p>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "În TSRA, un sistem LTI este un sistem:", "answers": ["liniar și invariant în timp", "liniar și instabil în timp", "neliniar și invariant în timp", "liniar, dar cu parametri variabili în timp"], "correct": [0], "why": "LTI înseamnă Linear Time-Invariant: sistem liniar și invariant în timp."}, {"q": "Funcția de transfer se definește ca:", "answers": ["raportul U(s)/Y(s)", "raportul Y(s)/U(s), cu condiții inițiale nule", "produsul Y(s)·U(s)", "diferența dintre ieșire și intrare"], "correct": [1], "why": "Funcția de transfer este H(s)=Y(s)/U(s), pentru condiții inițiale nule."}, {"q": "Principiul cauzalității înseamnă că:", "answers": ["efectul apare înaintea cauzei", "intrarea nu influențează ieșirea", "cauza produce efectul", "ieșirea este mereu zero"], "correct": [2], "why": "Într-un sistem cauzal, ieșirea depinde de intrări prezente sau trecute, nu viitoare."}, {"q": "Pentru un sistem liniar este valabil:", "answers": ["principiul superpoziției", "numai răspuns sinusoidal", "instabilitate obligatorie", "existența obligatorie a unui timp mort"], "correct": [0], "why": "Liniaritatea presupune aditivitate și omogenitate, adică superpoziție."}, {"q": "Într-un sistem SISO avem:", "answers": ["mai multe intrări și mai multe ieșiri", "o intrare și o ieșire", "o intrare și mai multe ieșiri", "mai multe intrări și o ieșire"], "correct": [1], "why": "SISO = Single Input Single Output."}, {"q": "Într-un sistem MIMO avem:", "answers": ["o intrare și o ieșire", "numai o ieșire", "mai multe intrări și/sau mai multe ieșiri", "sistem fără intrare"], "correct": [2], "why": "MIMO = Multiple Input Multiple Output."}, {"q": "Un sistem este stabil BIBO dacă:", "answers": ["la orice intrare mărginită corespunde o ieșire mărginită", "la orice intrare, ieșirea tinde la infinit", "are obligatoriu pol în semiplanul drept", "are numai zerouri în origine"], "correct": [0], "why": "BIBO înseamnă bounded input, bounded output."}, {"q": "Pentru stabilitatea unui sistem LTI continuu, toți polii trebuie să fie:", "answers": ["în semiplanul drept", "pe axa imaginară", "în semiplanul stâng", "în origine"], "correct": [2], "why": "Sistemul este stabil dacă toți polii au partea reală negativă."}, {"q": "Dacă un sistem are un pol în semiplanul drept, sistemul este:", "answers": ["stabil", "instabil", "criticatenuat", "fără răspuns tranzitoriu"], "correct": [1], "why": "Un pol cu parte reală pozitivă produce termen exponențial crescător."}, {"q": "Un sistem cu poli pe axa imaginară și ceilalți poli în semiplanul stâng este, în general:", "answers": ["stabil asimptotic", "instabil puternic", "la limita stabilității", "fără funcție de transfer"], "correct": [2], "why": "Polii pe axa imaginară produc oscilații persistente, deci stabilitate marginală."}, {"q": "Criteriul Routh-Hurwitz se folosește pentru:", "answers": ["calculul energiei electrice", "analiza stabilității fără calculul explicit al rădăcinilor", "transformata Fourier", "determinarea curentului într-o bobină"], "correct": [1], "why": "Routh-Hurwitz stabilește numărul de rădăcini în semiplanul drept pe baza tabelului Routh."}, {"q": "Semnalele standard de test în TSRA sunt:", "answers": ["impuls, treaptă, rampă, sinusoidă", "numai semnale aleatoare", "numai tensiuni continue", "doar impuls și zgomot"], "correct": [0], "why": "În analiza sistemelor se folosesc semnale standard: impuls, treaptă, rampă și sinusoidă."}, {"q": "Răspunsul tranzitoriu este:", "answers": ["partea care dispare după un anumit timp", "partea care persistă pentru t→∞", "ieșirea la t=0 exclusiv", "eroarea permanentă"], "correct": [0], "why": "Regimul tranzitoriu este componenta temporară a răspunsului."}, {"q": "Răspunsul staționar este:", "answers": ["componenta care dispare imediat", "componenta care persistă după dispariția tranzitorului", "doar răspunsul la impuls", "mereu egal cu zero"], "correct": [1], "why": "Regimul staționar este comportarea sistemului după ce tranzițiile au dispărut."}, {"q": "Eroarea staționară se determină pentru:", "answers": ["t→0", "t→∞", "s→∞ întotdeauna", "numai la frecvență nulă fără limită"], "correct": [1], "why": "Eroarea staționară este limita erorii când timpul tinde la infinit."}, {"q": "Teorema valorii finale permite calcularea:", "answers": ["valorii inițiale a ieșirii", "valorii finale în timp folosind domeniul Laplace", "numărului de zerouri", "frecvenței Nyquist"], "correct": [1], "why": "Teorema valorii finale leagă limita în timp de limita sE(s) când s→0, dacă sistemul permite aplicarea ei."}, {"q": "În buclă închisă cu reacție negativă unitară, funcția de transfer echivalentă este:", "answers": ["G(s)/(1+G(s))", "G(s)/(1-G(s))", "1+G(s)", "G(s)·H(s)"], "correct": [0], "why": "Pentru reacție negativă unitară: T(s)=G(s)/(1+G(s))."}, {"q": "În buclă închisă cu reacție negativă neunitară H(s), funcția de transfer este:", "answers": ["G(s)/(1+G(s)H(s))", "G(s)/(1-G(s)H(s))", "H(s)/(1+G(s))", "G(s)+H(s)"], "correct": [0], "why": "Pentru reacție negativă: T(s)=G(s)/(1+G(s)H(s))."}, {"q": "Pentru conexiunea serie a două blocuri H1(s) și H2(s), transferul echivalent este:", "answers": ["H1(s)+H2(s)", "H1(s)−H2(s)", "H1(s)·H2(s)", "H1(s)/H2(s)"], "correct": [2], "why": "La conexiune serie/cascadă, funcțiile de transfer se înmulțesc."}, {"q": "Pentru conexiunea paralelă a două blocuri cu semn pozitiv, transferul echivalent este:", "answers": ["H1(s)·H2(s)", "H1(s)+H2(s)", "H1(s)/H2(s)", "1/(H1(s)+H2(s))"], "correct": [1], "why": "La conexiune paralelă cu același semn, transferurile se adună."}, {"q": "Într-un sumator de reacție negativă, eroarea este de forma:", "answers": ["e(t)=r(t)+y(t)", "e(t)=r(t)-y(t)", "e(t)=r(t)·y(t)", "e(t)=y(t)-r(t) întotdeauna"], "correct": [1], "why": "În reacție negativă, ieșirea măsurată se scade din referință."}, {"q": "Controlul cu reacție are rolul principal de a:", "answers": ["mări eroarea", "reduce influența perturbațiilor și eroarea", "elimina senzorul", "transforma sistemul în buclă deschisă"], "correct": [1], "why": "Feedback-ul ajută la reducerea erorii și la compensarea perturbațiilor."}, {"q": "O perturbație este:", "answers": ["semnalul dorit de referință", "semnal care tinde să afecteze ieșirea sistemului", "ieșirea ideală", "funcția de transfer"], "correct": [1], "why": "Perturbația este un semnal nedorit care influențează comportarea sistemului."}, {"q": "Într-un sistem de reglare automată, mărimea reglată este de obicei:", "answers": ["intrarea sistemului", "ieșirea care trebuie menținută la valoarea dorită", "numitorul funcției de transfer", "perturbația"], "correct": [1], "why": "Mărimea reglată este mărimea măsurată și controlată."}, {"q": "Reglarea cu referință constantă cere ca ieșirea:", "answers": ["să urmărească o sinusoidă", "să se mențină în jurul unei valori prescrise", "să fie mereu zero", "să varieze aleator"], "correct": [1], "why": "Referința constantă înseamnă valoare prescrisă fixă."}, {"q": "Urmărirea cu referință variabilă cere ca ieșirea:", "answers": ["să fie constantă", "să urmărească cât mai fidel referința variabilă", "să fie nulă", "să nu depindă de intrare"], "correct": [1], "why": "În urmărire, referința este funcție de timp și ieșirea trebuie să o urmeze."}, {"q": "Proprietățile urmărite în reglare sunt:", "answers": ["stabilitate, performanțe staționare și tranzitorii", "numai tensiunea și curentul", "numai masa și energia", "numai forma graficului"], "correct": [0], "why": "Analiza sistemelor de reglare urmărește stabilitatea, eroarea staționară și răspunsul tranzitoriu."}, {"q": "Analiza unui sistem înseamnă, în principal:", "answers": ["proiectarea regulatorului fără model", "determinarea comportării și performanțelor sistemului", "alegerea culorii diagramei", "ignorarea stabilității"], "correct": [1], "why": "Analiza studiază modelul, stabilitatea și performanțele sistemului."}, {"q": "Sinteza unui sistem de reglare înseamnă:", "answers": ["proiectarea/alegerea regulatorului pentru performanțe impuse", "calcularea numai a curentului", "ștergerea reacției", "ignorarea modelului"], "correct": [0], "why": "Sinteza înseamnă proiectarea structurii/regulatorului pentru cerințe date."}, {"q": "Un model matematic poate fi reprezentat prin:", "answers": ["ecuații diferențiale, funcții de transfer sau ecuații de stare", "numai prin desen mecanic", "doar prin fotografie", "doar prin tabel de prețuri"], "correct": [0], "why": "În TSRA se folosesc modele intrare-ieșire și intrare-stare-ieșire."}, {"q": "Funcția de transfer elimină necesitatea:", "answers": ["analizei stabilității", "rezolvării directe a ecuației diferențiale în timp pentru fiecare intrare", "măsurării ieșirii", "definirii sistemului"], "correct": [1], "why": "În domeniul Laplace, ecuațiile diferențiale devin relații algebrice."}, {"q": "Transformata Laplace a treptei unitare este:", "answers": ["1", "1/s", "1/s²", "s"], "correct": [1], "why": "Pentru treapta unitară u(t), U(s)=1/s."}, {"q": "Transformata Laplace a rampei unitare este:", "answers": ["1/s", "1/s²", "s²", "1"], "correct": [1], "why": "Pentru rampa unitară r(t)=t, R(s)=1/s²."}, {"q": "Transformata Laplace a impulsului unitar Dirac este:", "answers": ["1", "1/s", "s", "1/s²"], "correct": [0], "why": "Pentru impulsul unitar δ(t), transformata Laplace este 1."}, {"q": "Pentru sistemul de ordinul I, constanta de timp se notează de obicei:", "answers": ["T sau τ", "ζ", "ωn", "Mp"], "correct": [0], "why": "Sistemele de ordinul I sunt caracterizate de constanta de timp T sau τ."}, {"q": "Pentru sistemul de ordinul II, factorul de amortizare se notează:", "answers": ["K", "τ", "ζ", "s"], "correct": [2], "why": "ζ este factorul de amortizare al sistemului de ordinul II."}, {"q": "Pentru sistemul de ordinul II, pulsația naturală se notează:", "answers": ["ωn", "ζ", "τ", "Mp"], "correct": [0], "why": "ωn este pulsația naturală proprie."}, {"q": "Dacă 0 < ζ < 1, răspunsul sistemului de ordinul II este:", "answers": ["subamortizat, cu oscilații amortizate", "criticatenuat", "supraamortizat", "instabil obligatoriu"], "correct": [0], "why": "Pentru 0<ζ<1 apar poli complex conjugați cu parte reală negativă."}, {"q": "Dacă ζ = 1, sistemul de ordinul II este:", "answers": ["subamortizat", "critic amortizat", "instabil", "fără poli"], "correct": [1], "why": "ζ=1 corespunde amortizării critice."}, {"q": "Dacă ζ > 1, sistemul de ordinul II este:", "answers": ["subamortizat", "supraamortizat", "oscilant neamortizat", "fără răspuns"], "correct": [1], "why": "ζ>1 produce poli reali distincți și răspuns supraamortizat."}, {"q": "Suprareglajul maxim se notează frecvent cu:", "answers": ["Mp", "τ", "Kv", "Kp"], "correct": [0], "why": "Mp este overshoot-ul/supracresterea maximă."}, {"q": "Timpul de stabilizare indică:", "answers": ["momentul în care răspunsul intră și rămâne într-o bandă admisă", "valoarea inițială", "numărul de zerouri", "panta diagramei Bode"], "correct": [0], "why": "Timpul de stabilizare descrie intrarea în regimul stabilizat."}, {"q": "Polii dominanți sunt:", "answers": ["polii cei mai îndepărtați spre stânga", "polii care influențează cel mai mult răspunsul tranzitoriu", "zerourile funcției", "coeficienții numărătorului"], "correct": [1], "why": "Polii dominanți sunt cei mai importanți pentru forma răspunsului, de regulă cei mai apropiați de axa imaginară."}, {"q": "Un zerou adăugat în funcția de transfer poate influența:", "answers": ["suprareglajul și forma răspunsului tranzitoriu", "numai unitățile de măsură", "doar denumirea sistemului", "nimic"], "correct": [0], "why": "Zerourile influențează dinamica, inclusiv suprareglajul."}, {"q": "Locul rădăcinilor reprezintă:", "answers": ["locul polilor în buclă închisă când variază K", "diagrama amplitudinii în dB", "răspunsul în timp la treaptă", "schema unui circuit RC"], "correct": [0], "why": "Root locus arată cum se deplasează polii sistemului închis la variația câștigului K."}, {"q": "Locul rădăcinilor este simetric față de:", "answers": ["axa reală", "axa imaginară întotdeauna", "origine", "axa timpului"], "correct": [0], "why": "Pentru sisteme cu coeficienți reali, rădăcinile complexe apar conjugate, deci simetrie față de axa reală."}, {"q": "Numărul de ramuri ale locului rădăcinilor este egal cu:", "answers": ["numărul polilor sistemului deschis", "numărul zerourilor doar", "valoarea lui K", "ordinul numărătorului întotdeauna"], "correct": [0], "why": "LR are câte o ramură pentru fiecare pol al sistemului în buclă deschisă."}, {"q": "Pe axa reală, un punct aparține locului rădăcinilor dacă la dreapta lui există:", "answers": ["un număr impar de poli și zerouri reale", "un număr par de poli și zerouri reale", "niciun pol", "numai zerouri complexe"], "correct": [0], "why": "Regula segmentelor reale: LR există la stânga unui număr impar de poli/zerouri reale."}, {"q": "Diagramele Bode conțin:", "answers": ["caracteristica de amplitudine și caracteristica de fază", "numai tabel Routh", "numai răspuns în timp", "numai schema bloc"], "correct": [0], "why": "Bode are două grafice: modul în dB și fază în funcție de frecvență."}, {"q": "În diagrama Bode, amplitudinea se exprimă de obicei în:", "answers": ["decibeli dB", "kilograme", "jouli", "secunde"], "correct": [0], "why": "Caracteristica de amplitudine Bode se exprimă în dB: 20 log|G(jω)|."}, {"q": "Răspunsul la frecvență se obține din funcția de transfer prin substituția:", "answers": ["s=jω", "s=0 întotdeauna", "s=t", "s=1/t"], "correct": [0], "why": "Pentru analiza în frecvență se evaluează G(jω)."}, {"q": "Caracteristica Nyquist este:", "answers": ["locul geometric al lui G(jω) în plan complex", "răspunsul la treaptă", "tabelul Routh", "schema de stare"], "correct": [0], "why": "Nyquist trasează vârful vectorului G(jω) când ω variază."}, {"q": "Pentru un sistem stabil excitat sinusoidal, răspunsul staționar este:", "answers": ["tot sinusoidal, la aceeași frecvență, dar cu amplitudine și fază modificate", "întotdeauna treaptă", "întotdeauna zero", "un impuls Dirac"], "correct": [0], "why": "Sistemele LTI păstrează frecvența semnalului sinusoidal în regim staționar."}, {"q": "Un fazor reprezintă:", "answers": ["o sinusoidă prin modul și fază", "un tabel de stabilitate", "o ecuație diferențială", "un pol real"], "correct": [0], "why": "Fazorii sunt numere complexe care codifică amplitudinea și faza sinusoidelor."}, {"q": "În modelarea prin ecuații de stare, starea sistemului este descrisă prin:", "answers": ["variabile de stare", "doar funcția de transfer", "numai un semnal sinusoidal", "un grafic Bode"], "correct": [0], "why": "Vectorul de stare x(t) conține variabilele necesare descrierii evoluției sistemului."}, {"q": "Forma generală a ecuațiilor de stare pentru sisteme liniare este:", "answers": ["ẋ=Ax+Bu, y=Cx+Du", "y=U/X", "G=R/C", "s=jω numai"], "correct": [0], "why": "Modelul de stare standard este ẋ=Ax+Bu și y=Cx+Du."}, {"q": "Pentru circuite RLC, variabilele de stare se aleg frecvent asociate cu:", "answers": ["elementele care stochează energie", "rezistențele exclusiv", "sursele ideale exclusiv", "firele de legătură"], "correct": [0], "why": "Condensatorul și bobina stochează energie, deci tensiunea/curentul lor pot fi variabile de stare."}, {"q": "Un sistem cu parametri concentrați este descris de obicei prin:", "answers": ["ecuații diferențiale ordinare", "ecuații cu derivate parțiale obligatoriu", "numai grafice", "numai tabele"], "correct": [0], "why": "Dacă dependența spațială este neglijată, modelul folosește ecuații diferențiale ordinare."}, {"q": "Un sistem cu parametri distribuiți implică de obicei dependență de:", "answers": ["spațiu și timp", "numai câștig K", "numai masă", "numai rezistență"], "correct": [0], "why": "Parametrii distribuiți cer modelare în funcție de spațiu și timp, adesea prin ecuații cu derivate parțiale."}, {"q": "Un sistem strict cauzal are ieșirea dependentă:", "answers": ["instantaneu direct și numai de viitor", "de dinamica internă și intrări, fără anticiparea viitorului", "numai de zerouri", "numai de culoarea diagramei"], "correct": [1], "why": "Cauzalitatea exclude dependența de valori viitoare ale intrării."}, {"q": "Controlul manual diferă de controlul automat prin faptul că:", "answers": ["operatorul uman intervine direct în controlul manual", "controlul manual nu are ieșire", "controlul automat nu are senzori", "controlul manual este mereu mai stabil"], "correct": [0], "why": "În controlul manual, operatorul observă și acționează asupra procesului."}, {"q": "Un sistem automat include:", "answers": ["procesul automatizat și echipamentul de automatizare", "doar operatorul uman", "numai intrarea", "doar perturbația"], "correct": [0], "why": "Sistemul automat este format din proces și mijloacele tehnice de automatizare."}, {"q": "Regulatorul într-un SRA prelucrează:", "answers": ["referința, ieșirea măsurată și/sau eroarea", "doar zgomotul", "numai funcția Nyquist", "doar tabelul Routh"], "correct": [0], "why": "Regulatorul folosește informația despre referință și ieșire pentru a genera comanda."}, {"q": "Dacă sistemul este instabil, atunci analiza erorii staționare:", "answers": ["este relevantă fără probleme", "nu este utilă, deoarece eroarea poate diverge", "dă mereu zero", "nu depinde de stabilitate"], "correct": [1], "why": "Pentru un sistem instabil, răspunsul nu ajunge la regim staționar finit."}, {"q": "Tipul sistemului pentru erori staționare este dat de:", "answers": ["numărul de integratoare/poli în origine pe calea directă", "numărul de senzori vizuali", "numărul de zerouri pozitive", "ordinul numărătorului doar"], "correct": [0], "why": "Tipul sistemului se leagă de numărul polilor în origine ai funcției de transfer deschise."}, {"q": "Pentru intrare treaptă, constanta de eroare se notează frecvent:", "answers": ["Kp", "Kv", "Ka", "Mp"], "correct": [0], "why": "Kp este constanta de poziție pentru eroarea la treaptă."}, {"q": "Pentru intrare rampă, constanta de eroare se notează frecvent:", "answers": ["Kp", "Kv", "Ka", "ζ"], "correct": [1], "why": "Kv este constanta de viteză pentru eroarea la rampă."}, {"q": "Pentru intrare parabolică, constanta de eroare se notează frecvent:", "answers": ["Kp", "Kv", "Ka", "T"], "correct": [2], "why": "Ka este constanta de accelerație pentru eroarea la parabolă."}, {"q": "Într-un sistem deschis, lipsa reacției înseamnă că:", "answers": ["ieșirea nu este folosită pentru corectarea intrării", "ieșirea este mereu măsurată și scăzută", "există obligatoriu eroare nulă", "nu există intrare"], "correct": [0], "why": "Bucla deschisă nu folosește feedback de la ieșire."}, {"q": "Un avantaj al buclei închise este:", "answers": ["sensibilitate mai mică la variații de parametri și perturbații", "instabilitate garantată", "lipsa completă a senzorilor", "calcul imposibil"], "correct": [0], "why": "Feedback-ul reduce sensibilitatea și efectul perturbațiilor, deși poate introduce risc de instabilitate."}, {"q": "Un dezavantaj al buclei închise poate fi:", "answers": ["risc de instabilitate și complexitate mai mare", "lipsa oricărei reacții", "imposibilitatea măsurării ieșirii", "faptul că nu poate reduce erori"], "correct": [0], "why": "Buclele închise sunt mai complexe și pot deveni instabile dacă sunt proiectate greșit."}, {"q": "Regulatoarele clasice menționate în TSRA includ:", "answers": ["P, I, PI, PD, PID", "doar transformata Laplace", "doar Routh", "numai Nyquist"], "correct": [0], "why": "Legile clasice de control includ regulatoare P, I, PI, PD și PID."}, {"q": "Un model neliniar poate fi aproximat liniar:", "answers": ["în jurul unui punct de funcționare", "numai la infinit", "doar dacă nu are intrări", "niciodată"], "correct": [0], "why": "Liniarizarea se face în jurul unui punct static de funcționare/equilibru."}, {"q": "La liniarizarea unui sistem neliniar se folosește de obicei:", "answers": ["aproximarea Taylor de ordinul I", "doar regula lui Ohm", "numai integrarea numerică", "criteriul Routh direct"], "correct": [0], "why": "Aproximarea locală se bazează pe dezvoltarea Taylor de ordinul I."}, {"q": "În răspunsul natural al unui sistem stabil, termenii tranzitorii:", "answers": ["tind la zero", "cresc nelimitat", "rămân mereu cu aceeași amplitudine", "nu există"], "correct": [0], "why": "Stabilitatea asimptotică înseamnă că răspunsul natural se atenuează."}, {"q": "Un sistem instabil are răspuns natural care:", "answers": ["crește nelimitat", "tinde la zero", "este mereu egal cu intrarea", "nu depinde de poli"], "correct": [0], "why": "Polii în semiplanul drept duc la creștere exponențială."}, {"q": "Dacă un sistem are răspuns natural oscilant cu amplitudine constantă, este:", "answers": ["marginal stabil", "asimptotic stabil", "strict instabil mereu", "fără poli"], "correct": [0], "why": "Oscilațiile persistente indică stabilitate marginală."}, {"q": "Ecuația caracteristică a unui sistem în buclă închisă cu reacție negativă se obține din:", "answers": ["1+G(s)H(s)=0", "1-G(s)H(s)=0 întotdeauna", "G(s)=0", "H(s)=∞"], "correct": [0], "why": "Pentru feedback negativ, numitorul buclei închise este 1+G(s)H(s)."}, {"q": "În metoda locului rădăcinilor, K este de obicei:", "answers": ["câștig real pozitiv variabil", "timp de stabilizare", "fază în grade", "perturbație sinusoidală"], "correct": [0], "why": "Root locus urmărește polii închiși când câștigul K variază, de regulă K>0."}, {"q": "Condiția de argument pentru locul rădăcinilor cere ca argumentul să fie:", "answers": ["multiplu impar de π", "zero întotdeauna", "multiplu par de 2π întotdeauna", "egal cu K"], "correct": [0], "why": "Pentru KG(s)H(s)=-1, faza trebuie să fie (2k+1)π."}, {"q": "Examen anterior: pentru H(s)=(s+1)/(s^3+2s^2+s+1), ce afirmații sunt corecte?", "answers": ["Are doi poli", "Are trei poli", "Are un zerou egal cu -1", "Nu are zerouri"], "correct": [1, 2], "why": "Ordinul numitorului este 3, deci sistemul are trei poli. Numărătorul s+1 se anulează pentru s=-1, deci are un zerou în -1."}, {"q": "Examen anterior: prin care dintre următoarele metode NU poate fi modelat un sistem?", "answers": ["Ecuații diferențiale", "Funcții de transfer", "Diagrame Bode", "Ecuații de stare"], "correct": [2], "why": "Ecuațiile diferențiale, funcțiile de transfer și ecuațiile de stare sunt modele matematice. Diagramele Bode sunt metode de analiză în frecvență, nu modelare propriu-zisă."}, {"q": "Examen anterior: criteriul Routh-Hurwitz oferă informații despre:", "answers": ["Răspunsul în frecvență al sistemului", "Proiectarea unui regulator PID", "Transformata Laplace a sistemului", "Stabilitatea sistemului"], "correct": [3], "why": "Criteriul Routh-Hurwitz este folosit pentru analiza stabilității pe baza ecuației caracteristice, fără calculul explicit al rădăcinilor."}, {"q": "Examen anterior: pentru sistem cu reacție negativă unitară și G(s)=(s+1)/(s^2+s+2), cu un câștig K pe calea directă, constanta de poziție Kp pentru treaptă este:", "answers": ["K", "K/2", "2K", "1/K"], "correct": [1], "why": "Pentru eroarea la treaptă, Kp=lim s→0 K·G(s)=K·G(0). G(0)=1/2, deci Kp=K/2."}, {"q": "Examen anterior: pentru același sistem cu G(s)=(s+1)/(s^2+s+2), reacție negativă unitară și câștig K, eroarea staționară la treaptă unitară este:", "answers": ["1/(1+K)", "1/(1+K/2)", "K/(K+2)", "2K/(K+1)"], "correct": [1], "why": "Pentru treaptă unitară și reacție negativă unitară: ess=1/(1+Kp). Cum Kp=K/2, rezultă ess=1/(1+K/2)=2/(K+2)."}, {"q": "Examen anterior: pentru ess ≤ 9,2% la sistemul cu G(s)=(s+1)/(s^2+s+2) și câștig K, valoarea minimă aproximativă a lui K este:", "answers": ["K ≥ 9,2", "K ≥ 18,4", "K ≥ 19,74", "K ≥ 21,74"], "correct": [2], "why": "ess=2/(K+2). Impunem 2/(K+2) ≤ 0,092, deci K+2 ≥ 21,739 și K ≥ 19,739. Rotunjit: K≈19,74; dacă se cere întreg, K=20."}, {"q": "Examen anterior: pentru un amplificator operațional inversor ideal, relația generală a funcției de transfer este:", "answers": ["Vo/Vin=Zf/Zin", "Vo/Vin=-Zf/Zin", "Vo/Vin=Zin/Zf", "Vo/Vin=1+Zf/Zin"], "correct": [1], "why": "Pentru conexiunea inversoare ideală, intrarea neinversoare este la masă virtuală, iar transferul este Vo/Vin=-Zf/Zin."}, {"q": "Examen anterior: într-un circuit inversor cu R1 în serie cu C1 pe intrare și R2 în paralel cu C2 pe reacție, impedanța de intrare Zin este:", "answers": ["R1+1/(sC1)", "R1||1/(sC1)", "R1/(1+sR1C1)", "1/(R1+sC1)"], "correct": [0], "why": "R1 și C1 sunt în serie pe calea de intrare, deci impedanțele se adună: Zin=R1+1/(sC1)."}, {"q": "Examen anterior: într-un circuit inversor cu R2 în paralel cu C2 pe reacție, impedanța de reacție Zf este:", "answers": ["R2+1/(sC2)", "R2/(1+sR2C2)", "1/(R2+sC2)", "sR2C2"], "correct": [1], "why": "Paralelul R2 cu 1/(sC2) dă Zf=R2/(1+sR2C2)."}, {"q": "Examen anterior: pentru circuitul inversor cu R1-C1 serie la intrare și R2||C2 pe reacție, funcția de transfer este:", "answers": ["-sR2C1/[(1+sR1C1)(1+sR2C2)]", "sR2C1/[(1+sR1C1)(1+sR2C2)]", "-(1+sR1C1)/(sR2C1)", "-R1/R2"], "correct": [0], "why": "Vo/Vin=-Zf/Zin. Zin=R1+1/(sC1)=(1+sR1C1)/(sC1), iar Zf=R2/(1+sR2C2), deci Vo/Vin=-sR2C1/[(1+sR1C1)(1+sR2C2)]."}, {"q": "Pentru funcția H(s)=N(s)/D(s), polii sistemului sunt rădăcinile:", "answers": ["numărătorului N(s)", "numitorului D(s)", "derivatei lui H(s)", "lui s=0 întotdeauna"], "correct": [1], "why": "Polii sunt valorile lui s pentru care numitorul funcției de transfer se anulează."}, {"q": "Pentru funcția H(s)=N(s)/D(s), zerourile sistemului sunt rădăcinile:", "answers": ["numărătorului N(s)", "numitorului D(s)", "ecuației 1+H(s)=0", "tabelului Routh"], "correct": [0], "why": "Zerourile sunt valorile lui s pentru care numărătorul funcției de transfer se anulează."}, {"q": "Dacă numitorul unei funcții de transfer este de gradul 3, sistemul are în general:", "answers": ["un pol", "doi poli", "trei poli", "niciun pol"], "correct": [2], "why": "Gradul numitorului indică ordinul sistemului și numărul de poli, considerați cu multiplicități."}, {"q": "Pentru o întrebare de tip eroare staționară la treaptă într-un sistem cu reacție negativă unitară, prima formulă pe care trebuie să o cauți este:", "answers": ["ess=1/(1+Kp)", "ess=Kv", "ess=Ka", "ess=G(jω)"], "correct": [0], "why": "La treaptă unitară, pentru reacție negativă unitară, eroarea staționară este ess=1/(1+Kp), unde Kp=lim s→0 Gdeschis(s)."}, {"q": "Dacă într-un sistem cu reacție negativă unitară calea directă este K·G(s), atunci la calculul erorii staționare câștigul K:", "answers": ["se ignoră", "se include în funcția de transfer deschisă", "se pune la numitorul reacției", "se transformă în timp de stabilizare"], "correct": [1], "why": "Funcția de transfer deschisă folosită la constantele de eroare este K·G(s)·H(s). Pentru reacție unitară H(s)=1."}, {"q": "Într-o schemă cu reacție negativă unitară, dacă referința este treaptă unitară, R(s) este:", "answers": ["1", "1/s", "s", "1/s²"], "correct": [1], "why": "Transformata Laplace a treptei unitare este 1/s."}, {"q": "O întrebare de examen cu op-amp ideal și intrarea pe borna minus se tratează de obicei ca:", "answers": ["amplificator inversor", "amplificator neinversor", "comparator ideal fără reacție", "sistem Routh"], "correct": [0], "why": "Dacă semnalul intră în borna inversoare și borna plus este la masă, montajul este inversor."}, {"q": "La un AO ideal cu reacție negativă, nodul de la intrarea inversoare este considerat:", "answers": ["masă virtuală", "sursă de curent", "pol în origine", "ieșire de putere"], "correct": [0], "why": "Datorită reacției negative și câștigului foarte mare, V-≈V+. Dacă V+ este la masă, V- este masă virtuală."}, {"q": "Într-o problemă de funcție de transfer pentru un circuit cu AO ideal, curentul de intrare în bornele AO se consideră:", "answers": ["zero", "infinit", "egal cu tensiunea", "egal cu R2"], "correct": [0], "why": "Pentru AO ideal, impedanța de intrare este infinită, deci curentul în bornele de intrare este zero."}, {"q": "Dacă într-o grilă apare opțiunea Diagrame Bode la întrebarea despre modelare, trebuie reținut că Bode este:", "answers": ["metodă de modelare exactă în timp", "metodă de analiză în frecvență", "ecuație de stare", "ecuație diferențială"], "correct": [1], "why": "Diagramele Bode reprezintă modulul și faza în funcție de frecvență; ele analizează comportarea sistemului, nu sunt forma principală de model matematic."}];
+
+let quiz = {
+  order: [],
+  index: 0,
+  score: 0,
+  wrong: 0,
+  answered: false,
+  mistakes: [],
+  total: 30,
+  shuffleAnswers: true,
+  answerMap: []
+};
+
+const app = document.getElementById("app");
+const scoreEl = document.getElementById("score");
+const wrongEl = document.getElementById("wrong");
+const percentEl = document.getElementById("percent");
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  }[m]));
+}
+
+function updateStats() {
+  const answered = quiz.score + quiz.wrong;
+  const pct = answered ? Math.round((quiz.score / answered) * 100) : 0;
+  scoreEl.textContent = quiz.score;
+  wrongEl.textContent = quiz.wrong;
+  percentEl.textContent = pct + "%";
+}
+
+function showStart() {
+  updateStats();
+  app.innerHTML = `
+    <div class="start-screen">
+      <span class="tag">${QUESTIONS.length} întrebări disponibile</span>
+      <h2>Începe simularea de teorie TSRA</h2>
+      <p class="subtitle">Alegi câte întrebări vrei. Primești instant corect/greșit și explicație.</p>
+
+      <div class="options">
+        <div class="option">
+          <label>Număr întrebări:
+            <input id="totalQ" type="number" min="5" max="${QUESTIONS.length}" value="30">
+          </label>
+        </div>
+        <div class="option">
+          <label><input id="shuffleA" type="checkbox" checked> Amestecă variantele A-D</label>
+        </div>
+      </div>
+
+      <div class="controls" style="justify-content:center">
+        <button class="primary" onclick="startQuiz()">Start joc</button>
+        <button onclick="startQuiz(${QUESTIONS.length})">Toate întrebările</button>
+      </div>
+      <p class="footer-note">Poți răspunde și din tastatură cu <span class="kbd">A</span>, <span class="kbd">B</span>, <span class="kbd">C</span>, <span class="kbd">D</span>, apoi <span class="kbd">Enter</span> pentru următoarea întrebare.</p>
+    </div>
+  `;
+}
+
+function startQuiz(forceTotal=null) {
+  const totalInput = document.getElementById("totalQ");
+  const shuffleInput = document.getElementById("shuffleA");
+  quiz.total = forceTotal || Math.max(5, Math.min(QUESTIONS.length, parseInt(totalInput.value || "30", 10)));
+  quiz.shuffleAnswers = shuffleInput ? shuffleInput.checked : true;
+  quiz.order = shuffle([...Array(QUESTIONS.length).keys()]).slice(0, quiz.total);
+  quiz.index = 0;
+  quiz.score = 0;
+  quiz.wrong = 0;
+  quiz.answered = false;
+  quiz.mistakes = [];
+  updateStats();
+  showQuestion();
+}
+
+function prepareAnswers(q) {
+  const indices = q.answers.map((_, i) => i);
+  const ordered = quiz.shuffleAnswers ? shuffle(indices) : indices;
+  quiz.answerMap = ordered;
+}
+
+function showQuestion() {
+  quiz.answered = false;
+  const qid = quiz.order[quiz.index];
+  const q = QUESTIONS[qid];
+  prepareAnswers(q);
+  const progress = Math.round((quiz.index / quiz.total) * 100);
+
+  app.innerHTML = `
+    <div class="question-meta">
+      <div>Întrebarea ${quiz.index + 1} / ${quiz.total}</div>
+      <div>${q.correct.length > 1 ? "Răspuns multiplu" : "Un singur răspuns"}</div>
+    </div>
+    <div class="progress-wrap"><div class="progress" style="width:${progress}%"></div></div>
+    <div class="question">${escapeHTML(q.q)}</div>
+    <div class="answers">
+      ${quiz.answerMap.map((origIdx, displayIdx) => `
+        <button class="answer" id="ans-${displayIdx}" onclick="answerQuestion(${displayIdx})">
+          <span class="letter">${String.fromCharCode(65 + displayIdx)}</span>
+          <span>${escapeHTML(q.answers[origIdx])}</span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="controls">
+      <button id="nextBtn" class="primary" onclick="nextQuestion()" disabled>Următoarea</button>
+      <button onclick="restart()">Restart</button>
+      <button class="danger" onclick="showStart()">Înapoi la meniu</button>
+    </div>
+  `;
+}
+
+function answerQuestion(displayIdx) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  const qid = quiz.order[quiz.index];
+  const q = QUESTIONS[qid];
+  const selectedOrig = quiz.answerMap[displayIdx];
+  const isCorrect = q.correct.includes(selectedOrig);
+
+  for (let i = 0; i < quiz.answerMap.length; i++) {
+    const btn = document.getElementById(`ans-${i}`);
+    btn.disabled = true;
+    const orig = quiz.answerMap[i];
+    if (q.correct.includes(orig)) btn.classList.add("correct");
+  }
+  const selectedBtn = document.getElementById(`ans-${displayIdx}`);
+
+  const correctLetters = quiz.answerMap
+    .map((orig, i) => q.correct.includes(orig) ? String.fromCharCode(65 + i) : null)
+    .filter(Boolean)
+    .join(", ");
+
+  if (isCorrect) {
+    quiz.score++;
+    selectedBtn.classList.add("correct");
+  } else {
+    quiz.wrong++;
+    selectedBtn.classList.add("wrong");
+    quiz.mistakes.push({
+      q: q.q,
+      chosen: q.answers[selectedOrig],
+      correct: q.correct.map(i => q.answers[i]).join("; "),
+      why: q.why
+    });
+  }
+
+  updateStats();
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + (isCorrect ? "good" : "bad");
+  fb.innerHTML = `
+    <div class="title">${isCorrect ? "✅ Corect!" : "❌ Greșit!"}</div>
+    <div><b>Răspuns corect:</b> ${correctLetters} — ${escapeHTML(q.correct.map(i => q.answers[i]).join("; "))}</div>
+    <div style="margin-top:8px"><b>De ce:</b> ${escapeHTML(q.why)}</div>
+  `;
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion() {
+  if (!quiz.answered) return;
+  quiz.index++;
+  if (quiz.index >= quiz.total) {
+    showEnd();
+  } else {
+    showQuestion();
+  }
+}
+
+function restart() {
+  quiz.index = 0;
+  quiz.score = 0;
+  quiz.wrong = 0;
+  quiz.answered = false;
+  quiz.mistakes = [];
+  updateStats();
+  showQuestion();
+}
+
+function showEnd() {
+  const pct = Math.round((quiz.score / quiz.total) * 100);
+  document.querySelector(".progress").style.width = "100%";
+  app.innerHTML = `
+    <div class="end-screen">
+      <span class="tag">Simulare terminată</span>
+      <h2>Scor final: ${quiz.score}/${quiz.total} (${pct}%)</h2>
+      <p class="subtitle">${pct >= 85 ? "Foarte bine. Ești solid pe teorie." : pct >= 65 ? "Bine, dar mai trebuie repetate greșelile." : "Trebuie reluată teoria de bază și apoi refăcut testul."}</p>
+      <div class="controls" style="justify-content:center">
+        <button class="primary" onclick="startQuiz()">Test nou</button>
+        <button onclick="showStart()">Meniu</button>
+      </div>
+      ${quiz.mistakes.length ? `
+        <div class="review">
+          <h3>Întrebări greșite — recapitulare</h3>
+          ${quiz.mistakes.map(m => `
+            <div class="review-item">
+              <b>${escapeHTML(m.q)}</b><br>
+              <span style="color:var(--bad)">Ai ales: ${escapeHTML(m.chosen)}</span><br>
+              <span style="color:var(--good)">Corect: ${escapeHTML(m.correct)}</span><br>
+              <span>${escapeHTML(m.why)}</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<p class="footer-note">Nicio greșeală. Perfect.</p>`}
+    </div>
+  `;
+}
+
+document.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (["a", "b", "c", "d"].includes(key) && !quiz.answered) {
+    const idx = key.charCodeAt(0) - 97;
+    const btn = document.getElementById(`ans-${idx}`);
+    if (btn) answerQuestion(idx);
+  }
+  if (e.key === "Enter" && quiz.answered) {
+    nextQuestion();
+  }
+});
+
+showStart();
+</script>
+</body>
+</html>
